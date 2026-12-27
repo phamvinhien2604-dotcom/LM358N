@@ -1,0 +1,37 @@
+* LM358 - behavioral macromodel (ngspice / KiCad compatible)
+* Mot op-amp trong LM358 (don kenh), nguon don hoac nguon doi.
+*
+* Thu tu chan: 1=OUT  2=INN(-)  3=INP(+)  4=VEE(V-)  5=VCC(V+)
+*
+* Thong so mo phong (gia tri dien hinh, doc theo datasheet):
+*   - Do loi vong ho  : 100 dB (1e5)
+*   - GBW             : ~1 MHz
+*   - Slew rate       : ~0,3 V/us
+*   - Vos             : 2 mV
+*   - Dong phan cuc vao: 45 nA (chay ra khoi chan vao, do tang vao PNP)
+*   - Rin vi sai      : 1 Meg
+*   - Rout            : 50 ohm
+*   - Dong cap        : ~350 uA
+*   - Vout cao        : ~VCC - 1,5 V ; Vout thap: ~VEE + 20 mV
+*   - Dai vao chung   : khong mo hinh hoa (xem luu y trong huong dan)
+*
+.SUBCKT LM358 OUT INN INP VEE VCC
+* --- Tang vao ---
+VOS   INP  INPI  DC 2m
+RCMP  INP  VEE   1G
+RCMN  INN  VEE   1G
+RID   INPI INN   1Meg
+IBP   VEE  INP   DC 45n
+IBN   VEE  INN   DC 45n
+* --- Tang khuech dai: gm = 1 mS, gioi han dong = SR*C1 ~ 48 uA ---
+BG1   VEE  N1    I = 48u*tanh(1m*(v(INPI)-v(INN))/48u)
+R1    N1   VEE   100Meg
+C1    N1   VEE   159p
+* --- Gioi han bien do ra theo nguon (bao hoa mem) ---
+BAMP  AMP  VEE   V = max((v(VCC,VEE)-1.52)/2, 0.1)
+BMID  MID  VEE   V = (v(VCC,VEE)-1.48)/2
+BOUT  OUTI VEE   V = v(MID,VEE) + v(AMP,VEE)*tanh(v(N1,VEE)/v(AMP,VEE))
+ROUT  OUTI OUT   50
+* --- Dong cap ---
+ICC   VCC  VEE   DC 350u
+.ENDS LM358
